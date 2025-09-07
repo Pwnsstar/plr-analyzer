@@ -451,12 +451,16 @@
                     item.niche,
                     item.pages,
                     item.priority,
-                    `"${item.strategy}"`,
+                    `"${item.strategy.replace(/•/g, '-')}"`, // Replace bullets with dashes
                     item.products
                 ].join(','))
             ].join('\n');
             
-            downloadFile('PLR-Analysis.csv', csvData);
+            // Add BOM for proper UTF-8 encoding
+            const BOM = '\uFEFF';
+            const csvWithBOM = BOM + csvData;
+            
+            downloadFile('PLR-Analysis.csv', csvWithBOM);
         }
         
         function exportActionPlan() {
