@@ -231,6 +231,44 @@
         
         document.getElementById('fileInput').addEventListener('change', handleFiles);
         
+        // Enhanced drag and drop with proper event handling
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.style.borderColor = '#4CAF50';
+            uploadArea.style.background = '#e8f5e8';
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.style.borderColor = '#667eea';
+            uploadArea.style.background = '#f8f9ff';
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.style.borderColor = '#667eea';
+            uploadArea.style.background = '#f8f9ff';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFiles({ target: { files: files } });
+            }
+        });
+        
+        // Prevent default drag behaviors on the document
+        document.addEventListener('dragover', function(e) {
+            e.preventDefault();
+        });
+        
+        document.addEventListener('drop', function(e) {
+            e.preventDefault();
+        });
+        
         async function handleFiles(event) {
             const files = Array.from(event.target.files);
             if (files.length === 0) return;
