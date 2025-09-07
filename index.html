@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLR eBook Analyzer - Working Tool</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        .status {
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .demo-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .demo-btn {
+            background: #17a2b8;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 10px 10px 0;
+            font-size: 14px;
+        }
+        .demo-btn:hover { background: #138496; }
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            background: #f8f9ff;
+            cursor: pointer;
+        }
+        .upload-area:hover { border-color: #764ba2; background: #f0f2ff; }
+        .upload-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .upload-btn:hover { transform: translateY(-2px); }
+        .file-input { display: none; }
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .export-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .export-btn:hover { background: #45a049; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover { background: #f8f9ff; }
+        .niche-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .niche-health { background: #e8f5e8; color: #2e7d32; }
+        .niche-business { background: #e3f2fd; color: #1565c0; }
+        .niche-lifestyle { background: #fce4ec; color: #c2185b; }
+        .niche-creative { background: #fff3e0; color: #ef6c00; }
+        .niche-finance { background: #f3e5f5; color: #7b1fa2; }
+        .niche-other { background: #f5f5f5; color: #616161; }
+        .priority-high { background: #ffebee; }
+        .priority-medium { background: #fff3e0; }
+        .priority-low { background: #f5f5f5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 PLR eBook Analyzer</h1>
+        <div class="subtitle">Transform Your PLR Collection Into Profitable Etsy Products</div>
+        <div class="status">✅ Tool is working! Ready to analyze your files.</div>
+        
+        <div class="demo-section">
+            <h3>🎯 How It Works:</h3>
+            <p>Upload your PLR eBooks → Get instant analysis → Export action plan → Start selling!</p>
+            <br>
+            <button class="demo-btn" onclick="loadSampleData()">🔄 Load Demo Data</button>
+            <button class="demo-btn" onclick="clearData()">🗑️ Clear Data</button>
+        </div>
+        
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <h3>📁 Upload Your PLR eBooks</h3>
+            <p>Drag files here or click to browse</p>
+            <p style="font-size: 14px; color: #666; margin-top: 10px;">PDF, DOC, DOCX, TXT files</p>
+            <button class="upload-btn">Choose Files</button>
+            <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.doc,.docx,.txt">
+        </div>
+        
+        <div class="results" id="results">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalFiles">0</div>
+                    <div>Total Files</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="highPriority">0</div>
+                    <div>High Priority</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalProducts">0</div>
+                    <div>Est. Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="revenue">$0</div>
+                    <div>Est. Revenue</div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 25px; text-align: center;">
+                <button class="export-btn" onclick="exportCSV()">📊 Export CSV</button>
+                <button class="export-btn" onclick="exportActionPlan()">🚀 Action Plan</button>
+                <button class="export-btn" onclick="exportEtsyGuide()">🏪 Etsy Guide</button>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Filename</th>
+                        <th>Title</th>
+                        <th>Niche</th>
+                        <th>Pages</th>
+                        <th>Priority</th>
+                        <th>Strategy</th>
+                        <th>Products</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let analysisData = [];
+        
+        const niches = {
+            health: ['health', 'wellness', 'fitness', 'diet', 'nutrition', 'weight', 'exercise', 'yoga'],
+            business: ['business', 'marketing', 'entrepreneur', 'sales', 'productivity', 'leadership'],
+            lifestyle: ['lifestyle', 'home', 'organization', 'habits', 'self improvement', 'confidence'],
+            creative: ['creative', 'craft', 'diy', 'art', 'design', 'photography', 'writing'],
+            finance: ['money', 'finance', 'investment', 'saving', 'budget', 'wealth', 'income']
+        };
+        
+        document.getElementById('fileInput').addEventListener('change', handleFiles);
+        
+        async function handleFiles(event) {
+            const files = Array.from(event.target.files);
+            if (files.length === 0) return;
+            
+            analysisData = [];
+            
+            for (const file of files) {
+                const analysis = await analyzeFile(file);
+                analysisData.push(analysis);
+            }
+            
+            showResults();
+            updateDisplay();
+        }
+        
+        async function analyzeFile(file) {
+            const filename = file.name;
+            const fileSize = file.size;
+            
+            let title = filename.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+            title = title.replace(/\b\w/g, l => l.toUpperCase());
+            
+            let pages = Math.max(1, Math.ceil(fileSize / 40000));
+            let content = '';
+            
+            try {
+                if (file.type.includes('text') || filename.endsWith('.txt')) {
+                    content = await file.text();
+                    pages = Math.ceil(content.length / 2500);
+                }
+            } catch (e) {
+                content = filename;
+            }
+            
+            const niche = detectNiche((title + ' ' + content).toLowerCase());
+            const priority = calculatePriority(niche, pages, title);
+            const strategy = getStrategy(niche, pages);
+            const products = Math.max(1, Math.floor(pages / 6) + (priority === 'high' ? 2 : 0));
+            
+            return { filename, title, niche, pages, priority, strategy, products };
+        }
+        
+        function detectNiche(text) {
+            let bestNiche = 'other';
+            let maxScore = 0;
+            
+            for (const [niche, keywords] of Object.entries(niches)) {
+                const score = keywords.filter(keyword => text.includes(keyword)).length;
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestNiche = niche;
+                }
+            }
+            
+            return bestNiche;
+        }
+        
+        function calculatePriority(niche, pages, title) {
+            let score = 0;
+            
+            if (['health', 'business', 'lifestyle'].includes(niche)) score += 3;
+            if (pages >= 15 && pages <= 50) score += 2;
+            
+            const qualityWords = ['complete', 'ultimate', 'guide', 'blueprint', 'system'];
+            if (qualityWords.some(word => title.toLowerCase().includes(word))) score += 2;
+            
+            if (score >= 5) return 'high';
+            if (score >= 3) return 'medium';
+            return 'low';
+        }
+        
+        function getStrategy(niche, pages) {
+            const strategies = [];
+            
+            if (pages > 30) strategies.push('Split into series');
+            
+            switch (niche) {
+                case 'health': strategies.push('Meal planners', 'Habit trackers'); break;
+                case 'business': strategies.push('Templates', 'Checklists'); break;
+                case 'lifestyle': strategies.push('Planners', 'Guides'); break;
+                case 'creative': strategies.push('Tutorials', 'Cards'); break;
+                case 'finance': strategies.push('Budgets', 'Trackers'); break;
+                default: strategies.push('Workbooks', 'Guides');
+            }
+            
+            return strategies.slice(0, 3).join(' • ');
+        }
+        
+        function loadSampleData() {
+            analysisData = [
+                {
+                    filename: "Weight_Loss_Guide.pdf",
+                    title: "Weight Loss Guide",
+                    niche: "health",
+                    pages: 35,
+                    priority: "high",
+                    strategy: "Meal planners • Habit trackers • Split into series",
+                    products: 8
+                },
+                {
+                    filename: "Marketing_Secrets.docx",
+                    title: "Marketing Secrets",
+                    niche: "business",
+                    pages: 28,
+                    priority: "high",
+                    strategy: "Templates • Checklists",
+                    products: 7
+                },
+                {
+                    filename: "Productivity_System.pdf",
+                    title: "Productivity System",
+                    niche: "lifestyle",
+                    pages: 22,
+                    priority: "medium",
+                    strategy: "Planners • Guides",
+                    products: 5
+                }
+            ];
+            
+            showResults();
+            updateDisplay();
+        }
+        
+        function clearData() {
+            analysisData = [];
+            document.getElementById('results').style.display = 'none';
+        }
+        
+        function showResults() {
+            document.getElementById('results').style.display = 'block';
+        }
+        
+        function updateDisplay() {
+            const total = analysisData.length;
+            const high = analysisData.filter(item => item.priority === 'high').length;
+            const products = analysisData.reduce((sum, item) => sum + item.products, 0);
+            const revenue = products * 12;
+            
+            document.getElementById('totalFiles').textContent = total;
+            document.getElementById('highPriority').textContent = high;
+            document.getElementById('totalProducts').textContent = products;
+            document.getElementById('revenue').textContent = '$' + revenue;
+            
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            const sorted = [...analysisData].sort((a, b) => {
+                const order = { high: 3, medium: 2, low: 1 };
+                return order[b.priority] - order[a.priority];
+            });
+            
+            sorted.forEach(item => {
+                const row = document.createElement('tr');
+                row.className = `priority-${item.priority}`;
+                row.innerHTML = `
+                    <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis;">${item.filename}</td>
+                    <td><strong>${item.title}</strong></td>
+                    <td><span class="niche-badge niche-${item.niche}">${item.niche}</span></td>
+                    <td>${item.pages}</td>
+                    <td><strong>${item.priority.toUpperCase()}</strong></td>
+                    <td style="font-size: 12px;">${item.strategy}</td>
+                    <td><strong>${item.products}</strong></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function exportCSV() {
+            if (analysisData.length === 0) {
+                alert('No data to export. Load demo data or upload files first.');
+                return;
+            }
+            
+            const headers = ['Filename', 'Title', 'Niche', 'Pages', 'Priority', 'Strategy', 'Products'];
+            const csvData = [
+                headers.join(','),
+                ...analysisData.map(item => [
+                    `"${item.filename}"`,
+                    `"${item.title}"`,
+                    item.niche,
+                    item.pages,
+                    item.priority,
+                    `"${item.strategy}"`,
+                    item.products
+                ].join(','))
+            ].join('\n');
+            
+            downloadFile('PLR-Analysis.csv', csvData);
+        }
+        
+        function exportActionPlan() {
+            if (analysisData.length === 0) {
+                alert('No data available. Load demo data or upload files first.');
+                return;
+            }
+            
+            const high = analysisData.filter(item => item.priority === 'high');
+            const medium = analysisData.filter(item => item.priority === 'medium');
+            const totalProducts = analysisData.reduce((sum, item) => sum + item.products, 0);
+            
+            let plan = `PLR TO ETSY PROFITS - ACTION PLAN
+Generated: ${new Date().toLocaleDateString()}
+
+SUMMARY
+=======
+Total files: ${analysisData.length}
+High priority: ${high.length}
+Medium priority: ${medium.length}
+Estimated products: ${totalProducts}
+Revenue potential: $${totalProducts * 12}/month
+
+WEEK 1-2: HIGH PRIORITY
+=======================`;
+            
+            high.forEach((item, i) => {
+                plan += `\n${i + 1}. ${item.title}
+   Niche: ${item.niche} | Pages: ${item.pages}
+   Strategy: ${item.strategy}
+   Products: ${item.products}
+`;
+            });
+            
+            plan += `\nWEEK 3-4: MEDIUM PRIORITY
+========================`;
+            medium.forEach((item, i) => {
+                plan += `\n${i + 1}. ${item.title} (${item.niche}) - ${item.products} products`;
+            });
+            
+            plan += `\n\nPRICING GUIDE
+=============
+Mini guides (5-15 pages): $5-12
+Workbooks (15-30 pages): $10-20
+Complete guides (30+ pages): $18-35
+
+NEXT STEPS
+==========
+1. Start with highest priority items
+2. Create 3-5 products per week
+3. Use Canva for professional design
+4. Optimize Etsy SEO with niche keywords
+5. Test pricing and adjust based on sales`;
+            
+            downloadFile('PLR-Action-Plan.txt', plan);
+        }
+        
+        function exportEtsyGuide() {
+            if (analysisData.length === 0) {
+                alert('No data available. Load demo data or upload files first.');
+                return;
+            }
+            
+            const topItems = analysisData.filter(item => item.priority === 'high').slice(0, 5);
+            
+            let guide = `ETSY LISTING GUIDE
+Generated: ${new Date().toLocaleDateString()}
+
+TOP OPPORTUNITIES
+================`;
+            
+            topItems.forEach((item, i) => {
+                guide += `\n\n${i + 1}. ${item.title}
+Niche: ${item.niche.toUpperCase()}
+Products: ${item.products}
+
+SUGGESTED TITLES:
+• "${item.title} - Digital Planner PDF Download"
+• "${item.niche.charAt(0).toUpperCase() + item.niche.slice(1)} Workbook - Printable Guide PDF"
+• "Complete ${item.title} - Instant Download Bundle"
+
+PRICING: $${Math.max(8, item.products * 3)}
+KEYWORDS: ${item.niche}, digital download, PDF, planner, workbook, printable`;
+            });
+            
+            guide += `\n\nETSY OPTIMIZATION TIPS
+=====================
+• Use all 20 available tags
+• Include "instant download" in titles
+• Create 5+ mockup images
+• Write detailed descriptions
+• Offer bundle deals
+• Use seasonal keywords
+• Respond quickly to messages
+• Get initial reviews from friends/family`;
+            
+            downloadFile('Etsy-Listing-Guide.txt', guide);
+        }
+        
+        function downloadFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
