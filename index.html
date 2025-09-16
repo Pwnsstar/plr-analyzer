@@ -273,8 +273,6 @@
             const files = Array.from(event.target.files);
             if (files.length === 0) return;
             
-            analysisData = [];
-            
             for (const file of files) {
                 const analysis = await analyzeFile(file);
                 analysisData.push(analysis);
